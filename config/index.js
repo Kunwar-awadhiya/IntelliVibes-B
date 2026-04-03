@@ -1,5 +1,9 @@
 require("dotenv").config();
 
+// import { GoogleGenerativeAI } from "@google/generative-ai";
+
+// const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+
 module.exports = {
   PORT: process.env.PORT,
   DB_NAME: process.env.DB_NAME,

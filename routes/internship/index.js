@@ -23,6 +23,7 @@ const mongoose = require("mongoose")
 //     });
 //   }
 // });
+
 router.post("/create", async (req, res) => {
   try {
     const { location } = req.body;

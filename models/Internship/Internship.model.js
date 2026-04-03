@@ -20,9 +20,9 @@ const InternshipSchema = new mongoose.Schema(
     },
 
     coordinates: {
-  lat: Number,
-  lng: Number,
-},
+      lat: Number,
+      lng: Number,
+    },
 
     stipend: {
       type: String,
@@ -69,7 +69,7 @@ const InternshipSchema = new mongoose.Schema(
       default: Date.now,
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 module.exports = mongoose.model("Internship", InternshipSchema);

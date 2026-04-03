@@ -17,7 +17,7 @@ cron.schedule("* * * * *", async () => {
     isRunning = true;
     console.log("🔄 Running Daily Internship Scraper...");
     await scrapeInternshala();
-    await scrapeUnstop();
+    // await scrapeUnstop();
     // await scrapeWellfound();
     await scrapeFreshersworld();
     // await scrapeNaukri();
