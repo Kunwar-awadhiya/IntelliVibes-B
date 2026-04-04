@@ -1,126 +1,53 @@
 const express = require("express");
 const router = express.Router();
-const config = require("../../config/index");
+const Internship = require("../../models/Internship/Internship.model");
+const analyzeInternship = require("../services/gemini.service");
 
-router.post("/", async (req, res) => {
+// GET /api/analyze/:id
+router.get("/:id", async (req, res) => {
   try {
-    const { description } = req.body;
+    const { id } = req.params;
 
-    if (!description) {
+    // ✅ Validate ID
+    if (!id || id.length !== 24) {
       return res.status(400).json({
-        success: false,
-        message: "Description is required",
+        message: "Invalid Internship ID",
       });
     }
 
-    // 🔥 Strong prompt (important)
-    const prompt = `
-You are a strict job scam detector.
+    const internship = await Internship.findById(id);
 
-Analyze the internship/job and return ONLY JSON:
-
-{
-  "score": number (0-100),
-  "status": "safe" | "suspicious" | "scam",
-  "reasons": ["short reason"]
-}
-
-Rules:
-- Asking money = scam
-- No company details = suspicious
-- Unrealistic salary = suspicious
-
-Text:
-${description}
-`;
-
-    const geminiBody = {
-      contents: [
-        {
-          parts: [{ text: prompt }],
-        },
-      ],
-    };
-
-    // 🔥 Retry logic (fix rate limit)
-    const callGemini = async (retries = 2) => {
-      const response = await fetch(
-        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-goog-api-key": config.GEMINI_API_KEY,
-          },
-          body: JSON.stringify(geminiBody),
-        }
-      );
-
-      if (response.status === 429 && retries > 0) {
-        console.log("Rate limited... retrying");
-        await new Promise((r) => setTimeout(r, 1500));
-        return callGemini(retries - 1);
-      }
-
-      return response;
-    };
-
-    const response = await callGemini();
-
-    // 🔥 fallback if still rate limited
-    if (response.status === 429) {
-      return res.json({
-        success: true,
-        fallback: true,
-        data: {
-          score: 40,
-          status: "suspicious",
-          reasons: ["AI temporarily unavailable"],
-        },
+    if (!internship) {
+      return res.status(404).json({
+        message: "Internship not found",
       });
     }
 
-    const data = await response.json();
+    // // ✅ Cache check
+    // if (internship.analysis) {
+    //   return res.json(internship.analysis);
+    // }
 
-    console.log("Gemini Response:", JSON.stringify(data, null, 2));
-
-    let text =
-      data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-
-    if (!text) {
-      return res.json({
-        success: false,
-        message: "No response from AI",
+    if (!internship.description) {
+      return res.status(400).json({
+        message: "No description available",
       });
     }
 
-    // 🔥 remove markdown formatting
-    text = text.replace(/```json|```/g, "").trim();
+    // ✅ AI call
+    const analysis = await analyzeInternship(internship.description);
 
-    let parsed;
+    // ✅ Save in DB
+    internship.analysis = analysis;
+    await internship.save();
 
-    try {
-      parsed = JSON.parse(text);
-    } catch (err) {
-      parsed = {
-        score: 50,
-        status: "suspicious",
-        reasons: ["Could not parse AI response"],
-        raw: text,
-      };
-    }
-
-    return res.json({
-      success: true,
-      data: parsed,
-    });
+    res.json(analysis);
 
   } catch (err) {
-    console.error("Analyze API Error:", err);
+    console.error("❌ Analyze Route Error:", err.message);
 
-    return res.status(500).json({
-      success: false,
-      message: "Server error",
+    res.status(500).json({
+      message: "Analysis failed",
     });
   }
 });

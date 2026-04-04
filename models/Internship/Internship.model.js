@@ -47,6 +47,15 @@ const InternshipSchema = new mongoose.Schema(
       type: String,
     },
 
+    analysis: {
+      trustScore: Number,
+      status: {
+        type: String,
+        enum: ["Safe", "Suspicious", "Scam"],
+      },
+      reason: String,
+    },
+
     skills: [
       {
         type: String,
