@@ -5,6 +5,7 @@ const adminAuth = require("./admin-auth/index")
 const internship = require("./internship");
 const Users = require('./users');
 const analyze = require("./analyze");
+const elevenLabs = require("./elevenLabs");
 
 // AUTH Routes * /api/auth/*
 router.use("/auth", auth);
@@ -12,6 +13,7 @@ router.use("/auth", auth);
 router.use("/internships", internship);
 router.use("/users", Users);
 router.use("/analyze", analyze);
+router.use("/elevenlabs", elevenLabs);
 
 
 module.exports = router;
