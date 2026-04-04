@@ -11,8 +11,9 @@ module.exports = {
   MAIL_USER: process.env.MAIL_USER,
   MAIL_PASS: process.env.MAIL_PASS,
 
-  GEMINI_API_KEY:"AIzaSyCmYvZIwe5rQ8axDT2SW4u9RudcpNsO5_0",
-  ELEVENLABS_API_KEY: "sk_abd5d444b4fb3b26d27edf0834486506b1a34175f3dbb167"
+  GEMINI_API_KEY: process.env.GEMINI,
+  // ELEVENLABS_API_KEY: "sk_abd5d444b4fb3b26d27edf0834486506b1a34175f3dbb167"
 
+  
   
 };

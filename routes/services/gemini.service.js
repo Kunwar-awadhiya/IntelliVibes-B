@@ -3,7 +3,6 @@ const config = require('../../config/index')
 
 const analyzeInternship = async (description) => {
   try {
-    // ✅ Basic validation
     if (!description || description.trim().length < 20) {
       return {
         trustScore: 40,
@@ -12,14 +11,12 @@ const analyzeInternship = async (description) => {
       };
     }
 
-    // ✅ Init Gemini
     const genAI = new GoogleGenerativeAI(config.GEMINI_API_KEY);
 
     const model = genAI.getGenerativeModel({
-      model: "gemini-3-flash-preview", // ✅ stable model
+      model: "gemini-3-flash-preview", 
     });
 
-    // ✅ Strong prompt (forces JSON)
     const prompt = `
 You are a strict JSON API.
 
@@ -37,7 +34,6 @@ Analyze this internship:
 ${description}
 `;
 
-    // ✅ Call Gemini
     const result = await model.generateContent(prompt);
 
     const text = result?.response?.text()?.trim();
@@ -48,7 +44,6 @@ ${description}
       throw new Error("Empty response from Gemini");
     }
 
-    // ✅ Extract JSON safely
     const jsonMatch = text.match(/\{[\s\S]*\}/);
 
     if (!jsonMatch) {
@@ -57,7 +52,6 @@ ${description}
 
     const parsed = JSON.parse(jsonMatch[0]);
 
-    // ✅ Final fallback validation
     return {
       trustScore: parsed.trustScore ?? 50,
       status: parsed.status ?? "Suspicious",
@@ -67,11 +61,10 @@ ${description}
   } catch (err) {
     console.error("❌ Gemini Error:", err.message);
 
-    // ✅ fallback response (important for production)
     return {
       trustScore: 50,
       status: "Suspicious",
-      reason: "AI analysis failed",
+      reason: "",
     };
   }
 };

@@ -2,13 +2,13 @@ const express = require("express");
 const router = express.Router();
 const Internship = require("../../models/Internship/Internship.model");
 const analyzeInternship = require("../services/gemini.service");
+const analyzeURL = require("../services/urlAnalyzer.service")
 
 // GET /api/analyze/:id
 router.get("/:id", async (req, res) => {
   try {
     const { id } = req.params;
 
-    // ✅ Validate ID
     if (!id || id.length !== 24) {
       return res.status(400).json({
         message: "Invalid Internship ID",
@@ -34,10 +34,8 @@ router.get("/:id", async (req, res) => {
       });
     }
 
-    // ✅ AI call
     const analysis = await analyzeInternship(internship.description);
 
-    // ✅ Save in DB
     internship.analysis = analysis;
     await internship.save();
 
@@ -48,6 +46,30 @@ router.get("/:id", async (req, res) => {
 
     res.status(500).json({
       message: "Analysis failed",
+    });
+  }
+});
+
+// POST /api/url-analyze
+router.post("/", async (req, res) => {
+  try {
+    const { url } = req.body;
+
+    if (!url) {
+      return res.status(400).json({
+        message: "URL is required",
+      });
+    }
+
+    const analysis = await analyzeURL(url);
+
+    res.json(analysis);
+
+  } catch (err) {
+    console.error("❌ URL Route Error:", err.message);
+
+    res.status(500).json({
+      message: "URL analysis failed",
     });
   }
 });
